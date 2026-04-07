@@ -5,7 +5,7 @@ description: 'Turn rough ideas or bullet points into clear academic paragraphs i
 
 # LaTeX Brainstorm To Paragraph
 
-Convert fragmented notes, bullets, and shorthand ideas into polished academic paragraphs that fit a paper section.
+Convert fragmented notes, bullets, and shorthand ideas into polished academic paragraphs that fit the paper section.
 
 ## When to use this skill
 

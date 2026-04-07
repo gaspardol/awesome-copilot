@@ -1,71 +1,111 @@
-The following instructions are only to be applied when performing a code review.
+Use these instructions for this repository. Keep them concise and link to canonical docs instead of duplicating long guidance.
 
-## README updates
+## Fast start for agents
 
-- [ ] The new file should be added to the `docs/README.<type>.md`.
+- Install deps: `npm ci`
+- Build generated artifacts: `npm run build`
+- Validate plugins: `npm run plugin:validate`
+- Validate skills: `npm run skill:validate`
+- Normalize line endings before commit: `bash scripts/fix-line-endings.sh`
 
-## Prompt file guide
+## Repository map
 
-**Only apply to files that end in `.prompt.md`**
+- `agents/`: custom agent definitions (`*.agent.md`)
+- `instructions/`: file-pattern instructions (`*.instructions.md`)
+- `skills/`: skill folders with `SKILL.md` and optional assets
+- `hooks/`: hook folders with `README.md` and `hooks.json`
+- `workflows/`: Agentic Workflows (`*.md` only)
+- `plugins/`: plugin folders with `.github/plugin/plugin.json`
+- `docs/`: generated indexes (`docs/README.<type>.md`)
 
-- [ ] The prompt has markdown front matter.
-- [ ] The prompt has a `agent` field specified of either `agent`, `ask`, or `Plan`.
-- [ ] The prompt has a `description` field.
-- [ ] The `description` field is not empty.
-- [ ] The file name is lower case, with words separated by hyphens.
-- [ ] Encourage the use of `tools`, but it's not required.
-- [ ] Strongly encourage the use of `model` to specify the model that the prompt is optimised for.
-- [ ] Strongly encourage the use of `name` to set the name for the prompt.
+## Non-negotiable conventions
 
-## Instruction file guide
+- File and folder names are lowercase with hyphens.
+- Frontmatter must be valid YAML and include required fields for each resource type.
+- Keep line endings as LF. On Windows, run `bash scripts/fix-line-endings.sh`.
+- If contribution changes indexed resources, run `npm run build` so generated docs stay in sync.
+- PRs should target `staged` (not `main`).
 
-**Only apply to files that end in `.instructions.md`**
+## Common pitfalls
 
-- [ ] The instruction has markdown front matter.
-- [ ] The instruction has a `description` field.
-- [ ] The `description` field is not empty.
-- [ ] The file name is lower case, with words separated by hyphens.
-- [ ] The instruction has an `applyTo` field that specifies the file or files to which the instructions apply. If they wish to specify multiple file paths they should formatted like `'**.js, **.ts'`.
+- Invalid frontmatter quoting/formatting causes validation failures.
+- Plugin manifests referencing missing files fail validation.
+- Skills fail validation when folder name and `name` in `SKILL.md` do not match.
+- Checking in CRLF line endings causes CI failures.
 
-## Agent file guide
+## Canonical references
 
-**Only apply to files that end in `.agent.md`**
+- Project workflow and contribution details: `CONTRIBUTING.md`
+- Agent-focused repository guidance: `AGENTS.md`
+- Main project overview: `README.md`
 
-- [ ] The agent has markdown front matter.
-- [ ] The agent has a `description` field.
-- [ ] The `description` field is not empty.
-- [ ] The file name is lower case, with words separated by hyphens.
-- [ ] Encourage the use of `tools`, but it's not required.
-- [ ] Strongly encourage the use of `model` to specify the model that the agent is optimised for.
-- [ ] Strongly encourage the use of `name` to set the name for the agent.
+## Code review checklist
 
-## Agent Skills guide
+### README updates
 
-**Only apply to folders in the `skills/` directory**
+- [ ] New resource appears in the appropriate generated `docs/README.<type>.md` after `npm run build`.
 
-- [ ] The skill folder contains a `SKILL.md` file.
-- [ ] The SKILL.md has markdown front matter.
-- [ ] The SKILL.md has a `name` field.
-- [ ] The `name` field value is lowercase with words separated by hyphens.
-- [ ] The `name` field matches the folder name.
-- [ ] The SKILL.md has a `description` field.
-- [ ] The `description` field is not empty, at least 10 characters, and maximum 1024 characters.
-- [ ] The `description` field value is wrapped in single quotes.
-- [ ] The folder name is lower case, with words separated by hyphens.
-- [ ] Any bundled assets (scripts, templates, data files) are referenced in the SKILL.md instructions.
-- [ ] Bundled assets are reasonably sized (under 5MB per file).
+### Prompt files (`*.prompt.md`)
 
-## Plugin guide
+- [ ] Has markdown front matter.
+- [ ] Has `agent` field (`agent`, `ask`, or `Plan`).
+- [ ] Has non-empty `description`.
+- [ ] File name is lowercase with hyphens.
+- [ ] `tools` is encouraged.
+- [ ] `model` is strongly encouraged.
+- [ ] `name` is strongly encouraged.
 
-**Only apply to directories in the `plugins/` directory**
+### Instruction files (`*.instructions.md`)
 
-- [ ] The plugin directory contains a `.github/plugin/plugin.json` file.
-- [ ] The plugin directory contains a `README.md` file.
-- [ ] The plugin.json has a `name` field matching the directory name.
-- [ ] The plugin.json has a `description` field.
-- [ ] The `description` field is not empty.
-- [ ] The directory name is lower case, with words separated by hyphens.
-- [ ] If `tags` is present, it is an array of lowercase hyphenated strings.
-- [ ] If `items` is present, each item has `path` and `kind` fields.
-- [ ] The `kind` field value is one of: `prompt`, `agent`, `instruction`, `skill`, or `hook`.
-- [ ] The plugin does not reference non-existent files.
+- [ ] Has markdown front matter.
+- [ ] Has non-empty `description`.
+- [ ] File name is lowercase with hyphens.
+- [ ] Has `applyTo` pattern(s), for example `'**.js, **.ts'`.
+
+### Agent files (`*.agent.md`)
+
+- [ ] Has markdown front matter.
+- [ ] Has non-empty `description`.
+- [ ] File name is lowercase with hyphens.
+- [ ] `tools` is encouraged.
+- [ ] `model` is strongly encouraged.
+- [ ] `name` is strongly encouraged.
+
+### Skills (`skills/*/SKILL.md`)
+
+- [ ] Folder contains `SKILL.md`.
+- [ ] `SKILL.md` has markdown front matter.
+- [ ] Has `name` in lowercase with hyphens.
+- [ ] `name` matches folder name.
+- [ ] Has non-empty `description` (10-1024 chars) wrapped in single quotes.
+- [ ] Folder name is lowercase with hyphens.
+- [ ] Bundled assets are referenced in `SKILL.md`.
+- [ ] Bundled assets are under 5MB each.
+
+### Plugins (`plugins/*`)
+
+- [ ] Directory contains `.github/plugin/plugin.json`.
+- [ ] Directory contains `README.md`.
+- [ ] `plugin.json` has `name` matching directory name.
+- [ ] `plugin.json` has non-empty `description`.
+- [ ] `plugin.json` has `version` (semver, e.g. `1.0.0`).
+- [ ] Directory name is lowercase with hyphens.
+- [ ] If `keywords` exists, entries are lowercase hyphenated strings.
+- [ ] If `agents`, `commands`, or `skills` exist, paths are valid relative paths.
+- [ ] No references to non-existent files.
+
+### Hooks (`hooks/*`)
+
+- [ ] Folder contains `README.md` with front matter.
+- [ ] Has non-empty `description`.
+- [ ] Has `hooks.json` with valid hook configuration.
+- [ ] Folder name is lowercase with hyphens.
+- [ ] Bundled scripts/assets are referenced and usable.
+
+### Workflows (`workflows/*.md`)
+
+- [ ] File has markdown front matter.
+- [ ] Has `name` and non-empty `description`.
+- [ ] File name is lowercase with hyphens.
+- [ ] Includes `on` and `permissions` (and safe outputs where relevant).
+- [ ] Only `.md` workflows are contributed (no `.yml`, `.yaml`, `.lock.yml`).
